@@ -105,25 +105,14 @@ padding:11px 16px;border-radius:22px}
       <button class="primary" id="startButton">＋ 開始製作卡片</button>
     </div>
     <h2 class="section-title">選擇卡片風格</h2>
-    <div class="styles">
-      <div class="style-card pink" data-style="pink"><h3>🌸 粉紅</h3></div>
-      <div class="style-card glass" data-style="glass"><h3>💎 玻璃</h3></div>
-      <div class="style-card paper" data-style="paper"><h3>📜 紙張</h3></div>
-      <div class="style-card mosaic" data-style="mosaic"><h3>🔲 馬賽克</h3></div>
-    </div>
+   <div class="styles" id="homeStyleOptions"></div>
   </section>
 
   <section id="styles" class="hidden">
-    <h2 class="section-title">選擇你的卡片材質</h2>
-    <p>點選一種風格，就能在編輯器裡繼續設計。</p>
-    <div class="styles">
-      <div class="style-card pink" data-style="pink"><h3>🌸 粉紅</h3></div>
-      <div class="style-card glass" data-style="glass"><h3>💎 玻璃</h3></div>
-      <div class="style-card paper" data-style="paper"><h3>📜 紙張</h3></div>
-      <div class="style-card mosaic" data-style="mosaic"><h3>🔲 馬賽克</h3></div>
-    </div>
-  </section>
-
+  <h2 class="section-title">選擇你的卡片風格</h2>
+  <p>共有 6 種配色與 4 種風格，可以自由搭配。</p>
+  <div class="styles" id="styleOptions"></div>
+</section>
   <section id="editor" class="hidden">
     <p>修改左側內容，右側預覽會即時更新。</p>
     <div class="editor-layout">
@@ -136,13 +125,23 @@ padding:11px 16px;border-radius:22px}
         <textarea id="cardMessage" maxlength="1000">願你的每一天都充滿快樂與驚喜！
 希望所有美好的事情，都能慢慢來到你身邊。</textarea>
 
-        <label class="field" for="cardStyle">卡片材質</label>
-        <select id="cardStyle">
-          <option value="pink">🌸 粉紅</option>
-          <option value="glass">💎 玻璃</option>
-          <option value="paper">📜 紙張</option>
-          <option value="mosaic">🔲 馬賽克</option>
-        </select>
+        <label class="field" for="cardColor">卡片配色</label>
+<select id="cardColor">
+  <option value="black-pink">🖤 黑粉色</option>
+  <option value="black-yellow">💛 黑黃色</option>
+  <option value="black-white-red">❤️ 黑白紅色</option>
+  <option value="all-black">⬛ 全黑色</option>
+  <option value="all-white">⬜ 全白色</option>
+  <option value="white-pink">🌸 白粉色</option>
+</select>
+
+<label class="field" for="cardMood">卡片風格</label>
+<select id="cardMood">
+  <option value="literary">📖 文青風</option>
+  <option value="cool">⚡ 帥氣風</option>
+  <option value="cute">🎀 可愛風</option>
+  <option value="warm">☀️ 溫馨風</option>
+</select>
 
         <label class="field" for="textColor">文字顏色</label>
         <input id="textColor" type="color" value="#333333">
@@ -220,31 +219,102 @@ $("newCardButton").addEventListener("click", () => showPage("editor"));
 $("loginButton").addEventListener("click", () => {
   alert("登入與註冊功能會在後續版本加入，目前可以直接使用編輯器。");
 });
+const palettes = {
+  "black-pink": {background:"#171017", accent:"#f28ab5", text:"#ffffff"},
+  "black-yellow": {background:"#171717", accent:"#f5d34e", text:"#ffffff"},
+  "black-white-red": {background:"#ffffff", accent:"#d9273e", text:"#222222"},
+  "all-black": {background:"#111111", accent:"#444444", text:"#ffffff"},
+  "all-white": {background:"#ffffff", accent:"#eeeeee", text:"#222222"},
+  "white-pink": {background:"#fff0f6", accent:"#f28ab5", text:"#553344"}
+};
 
-function chooseStyle(style) {
-  $("cardStyle").value = style;
-  updatePreview();
-  showPage("editor");
+const paletteNames = {
+  "black-pink":"🖤 黑粉色",
+  "black-yellow":"💛 黑黃色",
+  "black-white-red":"❤️ 黑白紅色",
+  "all-black":"⬛ 全黑色",
+  "all-white":"⬜ 全白色",
+  "white-pink":"🌸 白粉色"
+};
+
+const moodNames = {
+  literary:"📖 文青風",
+  cool:"⚡ 帥氣風",
+  cute:"🎀 可愛風",
+  warm:"☀️ 溫馨風"
+};
+
+const moods = {
+  literary:'"Noto Serif TC", serif',
+  cool:'"Microsoft JhengHei", sans-serif',
+  cute:'"Microsoft JhengHei", sans-serif',
+  warm:'"Noto Serif TC", serif'
+};
+
+function renderStyleOptions(containerId) {
+  const container = $(containerId);
+  container.replaceChildren();
+
+  Object.keys(palettes).forEach(color => {
+    Object.keys(moodNames).forEach(mood => {
+      const palette = palettes[color];
+      const card = document.createElement("div");
+
+      card.className = "style-card";
+      card.style.background = palette.background;
+      card.style.color = palette.text;
+      card.style.border = "3px solid " + palette.accent;
+      card.style.fontFamily = moods[mood];
+
+      const title = document.createElement("h3");
+      title.textContent = paletteNames[color] + "・" + moodNames[mood];
+      card.appendChild(title);
+
+      card.addEventListener("click", () => {
+        $("cardColor").value = color;
+        $("cardMood").value = mood;
+        updatePreview();
+        showPage("editor");
+      });
+
+      container.appendChild(card);
+    });
+  });
 }
-
-document.querySelectorAll("[data-style]").forEach(card => {
-  card.addEventListener("click", () => chooseStyle(card.dataset.style));
-});
-
 function updatePreview() {
   $("previewTitle").textContent = $("cardTitle").value || " ";
   $("previewMessage").textContent = $("cardMessage").value;
+
   const preview = $("previewCard");
-  preview.className = "preview-card " + $("cardStyle").value;
+  const palette = palettes[$("cardColor").value];
+  const mood = $("cardMood").value;
+
+  preview.className = "preview-card";
+  preview.style.background = palette.background;
   preview.style.color = $("textColor").value;
-  const sizes = {small:"17px",medium:"21px",large:"27px"};
+  preview.style.border = "5px solid " + palette.accent;
+  preview.style.fontFamily = moods[mood];
+
+  preview.style.borderRadius =
+    mood === "cute" ? "30px" :
+    mood === "cool" ? "4px" : "18px";
+
+  const sizes = {small:"17px", medium:"21px", large:"27px"};
+
   $("previewMessage").style.fontSize = sizes[$("fontSize").value];
   $("previewTitle").style.fontSize =
     $("fontSize").value === "large" ? "38px" :
     $("fontSize").value === "small" ? "25px" : "32px";
 }
 
-["cardTitle","cardMessage","cardStyle","textColor","fontSize"].forEach(id => {
+[
+  "cardTitle",
+  "cardMessage",
+  "cardColor",
+  "cardMood",
+  "textColor",
+  "fontSize"
+].forEach(id => {
   $(id).addEventListener("input", updatePreview);
   $(id).addEventListener("change", updatePreview);
 });
@@ -279,9 +349,10 @@ function renderSaved() {
     edit.addEventListener("click", () => {
       $("cardTitle").value = card.title;
       $("cardMessage").value = card.message;
-      $("cardStyle").value = card.style;
-      $("textColor").value = card.color;
-      $("fontSize").value = card.size;
+$("cardColor").value = card.palette || "white-pink";
+$("cardMood").value = card.mood || "cute";
+$("textColor").value = card.textColor || card.color || "#333333";
+$("fontSize").value = card.size || "medium";
       updatePreview();
       showPage("editor");
     });
@@ -302,14 +373,16 @@ function renderSaved() {
 
 $("saveButton").addEventListener("click", () => {
   const cards = readSaved();
+
   cards.unshift({
-    title: $("cardTitle").value,
-    message: $("cardMessage").value,
-    style: $("cardStyle").value,
-    color: $("textColor").value,
-    size: $("fontSize").value,
-    updated: new Date().toISOString()
-  });
+  title: $("cardTitle").value,
+  message: $("cardMessage").value,
+  palette: $("cardColor").value,
+  mood: $("cardMood").value,
+  textColor: $("textColor").value,
+  size: $("fontSize").value,
+  updated: new Date().toISOString()
+});
   try {
     localStorage.setItem("cardmakerCards", JSON.stringify(cards.slice(0, 30)));
     alert("卡片已儲存在目前這台電腦的瀏覽器！");
@@ -339,62 +412,58 @@ $("downloadButton").addEventListener("click", () => {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 900;
+
   const ctx = canvas.getContext("2d");
-  const style = $("cardStyle").value;
+  const palette = palettes[$("cardColor").value];
+  const mood = $("cardMood").value;
 
-  const backgrounds = {
-    pink:["#ffc1d9","#fff0f6"],
-    glass:["#cceefa","#ffffff"],
-    paper:["#f4e7d3","#fbf3e6"],
-    mosaic:["#ffb7d3","#ffe7f0"]
-  };
-  const colors = backgrounds[style];
-  const gradient = ctx.createLinearGradient(0,0,1200,900);
-  gradient.addColorStop(0,colors[0]);
-  gradient.addColorStop(1,colors[1]);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0,0,1200,900);
+  ctx.fillStyle = palette.background;
+  ctx.fillRect(0, 0, 1200, 900);
 
-  if (style === "mosaic") {
-    for (let y=0;y<900;y+=65) {
-      for (let x=0;x<1200;x+=65) {
-        ctx.fillStyle = (Math.floor(x/65)+Math.floor(y/65))%2
-          ? "#ff9fc4" : "#ffd1e2";
-        ctx.globalAlpha = 0.45;
-        ctx.fillRect(x,y,60,60);
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
+  ctx.strokeStyle = palette.accent;
+  ctx.lineWidth = 18;
+  ctx.strokeRect(20, 20, 1160, 860);
 
-  const fontSizes = {small:32,medium:42,large:54};
+  const fontSizes = {small:32, medium:42, large:54};
   const size = fontSizes[$("fontSize").value];
+  const font = moods[mood];
+
   ctx.fillStyle = $("textColor").value;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "bold " + (size+14) + 'px "Microsoft JhengHei", sans-serif';
-  const title = $("cardTitle").value || " ";
-  const titleLines = wrapText(ctx,title,960);
-  let y = 340 - (titleLines.length-1)*35;
-  titleLines.forEach(line => { ctx.fillText(line,600,y); y+=70; });
 
-  ctx.font = size + 'px "Microsoft JhengHei", sans-serif';
-  const messageLines = wrapText(ctx,$("cardMessage").value,900);
-  y += 35;
-  messageLines.slice(0,10).forEach(line => {
-    ctx.fillText(line,600,y);
-    y += size*1.65;
+  ctx.font = "bold " + (size + 14) + "px " + font;
+
+  const titleLines = wrapText(
+    ctx, $("cardTitle").value || " ", 960
+  );
+
+  let y = 340 - (titleLines.length - 1) * 35;
+
+  titleLines.forEach(line => {
+    ctx.fillText(line, 600, y);
+    y += 70;
   });
 
-  try {
-    const link = document.createElement("a");
-    link.download = "CardMaker-card.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  } catch (e) {
-    alert("目前無法下載圖片，請嘗試使用其他瀏覽器。");
-  }
+  ctx.font = size + "px " + font;
+
+  const messageLines = wrapText(
+    ctx, $("cardMessage").value, 900
+  );
+
+  y += 35;
+
+  messageLines.slice(0, 10).forEach(line => {
+    ctx.fillText(line, 600, y);
+    y += size * 1.65;
+  });
+   const link = document.createElement("a");
+  link.download = "CardMaker-card.png";
+  link.href = canvas.toDataURL("image/png");
+  link.click();
 });
+renderStyleOptions("homeStyleOptions");
+renderStyleOptions("styleOptions");
 
 updatePreview();
 renderSaved();
